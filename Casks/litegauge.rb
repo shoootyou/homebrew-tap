@@ -4,22 +4,22 @@ cask "litegauge" do
 
   on_macos do
     on_arm do
-      sha256 "662556c7ea44fb273c06f8148c43939db6b404ae8a2a841141484560c644d868"
-      url "https://github.com/shoootyou/litegauge-old/releases/download/v#{version}/litegauge_#{version}_darwin_arm64.tar.gz"
+      sha256 "26c7b5ed9eb0cd9fbebf773586260350309b9cd25a439b0f8f9625b70d5ae7bd"
+      url "https://github.com/shoootyou/litegauge/releases/download/v#{version}/litegauge_#{version}_darwin_arm64.tar.gz"
     end
     on_intel do
-      sha256 "ddf68b9a16739417d8906e07506331116f17826c4b0b499e3e1b82a062d7a405"
-      url "https://github.com/shoootyou/litegauge-old/releases/download/v#{version}/litegauge_#{version}_darwin_amd64.tar.gz"
+      sha256 "a0154b871a2183c64debd92dc49f969bda412cdc4e9104746b71f3e3844f5144"
+      url "https://github.com/shoootyou/litegauge/releases/download/v#{version}/litegauge_#{version}_darwin_amd64.tar.gz"
     end
   end
   on_linux do
     on_arm do
-      sha256 "cd02467d64add36f93afe441a42044d6b204a29c84c917f7ee750601193454d6"
-      url "https://github.com/shoootyou/litegauge-old/releases/download/v#{version}/litegauge_#{version}_linux_arm64.tar.gz"
+      sha256 "83408070fec9ba875ba8fee1617b8345494ef89d82361c5b95335d057b905c33"
+      url "https://github.com/shoootyou/litegauge/releases/download/v#{version}/litegauge_#{version}_linux_arm64.tar.gz"
     end
     on_intel do
-      sha256 "6f2438d03771b66feb49baf895a70d37a1c9ff03d14350274b0577203f14e0ae"
-      url "https://github.com/shoootyou/litegauge-old/releases/download/v#{version}/litegauge_#{version}_linux_amd64.tar.gz"
+      sha256 "8ed086aee0b52ad4a2c5bf48871aad1345a36123ae383caaf9307a2d6d6e94c9"
+      url "https://github.com/shoootyou/litegauge/releases/download/v#{version}/litegauge_#{version}_linux_amd64.tar.gz"
     end
   end
 
