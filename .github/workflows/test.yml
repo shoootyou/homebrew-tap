@@ -1,0 +1,67 @@
+name: test
+
+# Installs a public release asset through lib/github_release_asset_download_strategy.rb with the current Homebrew.
+# pull_request: checks a change before it is merged; main gets no run of its own, since what reaches it passed in its pull request.
+# schedule: watches Homebrew, which changes with no commit here and can break the internals the class relies on.
+on:
+  pull_request:
+  schedule:
+    - cron: "23 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    # macos-latest is arm64, like the asset below.
+    runs-on: macos-latest
+    timeout-minutes: 10
+    env:
+      # An asset of shoootyou/litegauge v0.1.0, a public release.
+      # Read with: gh api repos/shoootyou/litegauge/releases/tags/v0.1.0 --jq '.assets[] | {name, id, digest}'
+      ASSET_ID: "749398656"
+      ASSET_NAME: litegauge_0.1.0_darwin_arm64.tar.gz
+      ASSET_SHA256: 26c7b5ed9eb0cd9fbebf773586260350309b9cd25a439b0f8f9625b70d5ae7bd
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Update Homebrew
+        run: |
+          brew update
+          brew --version
+
+      # The checkout becomes the tap, so the formula loads the class of this commit the way Formula/nakama.rb does.
+      - name: Write the probe formula into the checkout and link it as shoootyou/tap
+        run: |
+          mkdir -p Formula
+          cat > Formula/strategy-probe.rb <<EOF
+          require_relative "../lib/github_release_asset_download_strategy"
+
+          class StrategyProbe < Formula
+            desc "Probe of GitHubReleaseAssetDownloadStrategy against a public release asset"
+            homepage "https://github.com/shoootyou/litegauge"
+            url "https://api.github.com/repos/shoootyou/litegauge/releases/assets/$ASSET_ID",
+                using: GitHubReleaseAssetDownloadStrategy
+            version "0.1.0"
+            sha256 "$ASSET_SHA256"
+
+            def install
+              bin.install "litegauge"
+            end
+          end
+          EOF
+          tap=$(brew --repository shoootyou/tap)
+          mkdir -p "$(dirname "$tap")"
+          ln -s "$GITHUB_WORKSPACE" "$tap"
+
+      - name: Install through the class
+        env:
+          # The asset is public, so the workflow's own token is enough; the class refuses to run without one.
+          HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
+        run: |
+          brew install shoootyou/tap/strategy-probe
+          "$(brew --prefix)/bin/litegauge" --version
+          # The cached download carries the asset's name only when the class resolved it from the API.
+          brew --cache shoootyou/tap/strategy-probe | grep -F "$ASSET_NAME"
