@@ -1,11 +1,10 @@
 name: test
 
-# Tells when a Homebrew update breaks the internals lib/github_release_asset_download_strategy.rb relies on:
-# installs a public release asset through the class with the current Homebrew.
+# Installs a public release asset through lib/github_release_asset_download_strategy.rb with the current Homebrew.
+# pull_request: checks a change before it is merged; main gets no run of its own, since what reaches it passed in its pull request.
+# schedule: watches Homebrew, which changes with no commit here and can break the internals the class relies on.
 on:
   pull_request:
-  push:
-    branches: [main]
   schedule:
     - cron: "23 6 * * 1"
 
