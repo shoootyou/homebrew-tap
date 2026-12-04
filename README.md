@@ -44,7 +44,7 @@ brew install shoootyou/tap/nakama
 
 Install it by its full name, as above. Since version 6, Homebrew does not load a tap outside its official ones until you trust it, and installing by full name trusts this one formula and nothing else in the tap.
 
-`gh auth login` asks for the `repo` scope by default, and the download needs it. If `HOMEBREW_GITHUB_API_TOKEN` is set, Homebrew uses that token before `gh`, so it needs the `repo` scope too.
+`gh auth login` asks for the `repo` scope by default, and the download needs it. Homebrew uses the first GitHub credential it finds, in this order: `HOMEBREW_GITHUB_API_TOKEN`, the `gh` session, and on macOS a token that git saved in the keychain for github.com. A token in `HOMEBREW_GITHUB_API_TOKEN` is therefore used instead of your `gh` login, and whichever one Homebrew finds needs the `repo` scope.
 
 Without access, the install stops before it downloads anything:
 
@@ -53,7 +53,7 @@ Error: nakama: Download failed: https://api.github.com/repos/shoootyou/nakama/re
 GitHub refused the release asset. It belongs to a private repository of `shoootyou`: the GitHub account needs access to that repository, and the token needs the `repo` scope (`gh auth refresh -s repo`). If HOMEBREW_GITHUB_API_TOKEN is set, Homebrew uses it before `gh`: it needs the `repo` scope too, or unset it.
 ```
 
-With no GitHub login at all, the second line reads ``no GitHub credentials: run `gh auth login` or set HOMEBREW_GITHUB_API_TOKEN``.
+When Homebrew finds none of the three, the second line reads ``no GitHub credentials: run `gh auth login` or set HOMEBREW_GITHUB_API_TOKEN``.
 
 To upgrade later:
 
