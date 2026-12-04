@@ -33,6 +33,41 @@ To upgrade later:
 brew upgrade shoootyou/tap/stay-awake
 ```
 
+## Install nakama
+
+`nakama` is a command line tool for macOS and Linux. Its repository, `shoootyou/nakama`, is private, and Homebrew downloads the release with your own GitHub login. You need an account that can read that repository and the [GitHub CLI](https://cli.github.com) signed in with it:
+
+```sh
+gh auth login
+brew install shoootyou/tap/nakama
+```
+
+Install it by its full name, as above. Since version 6, Homebrew does not load a tap outside its official ones until you trust it, and installing by full name trusts this one formula and nothing else in the tap.
+
+`gh auth login` asks for the `repo` scope by default, and the download needs it. If `HOMEBREW_GITHUB_API_TOKEN` is set, Homebrew uses that token before `gh`, so it needs the `repo` scope too.
+
+Without access, the install stops before it downloads anything:
+
+```
+Error: nakama: Download failed: https://api.github.com/repos/shoootyou/nakama/releases/assets/<id>
+GitHub refused the release asset. It belongs to a private repository of `shoootyou`: the GitHub account needs access to that repository, and the token needs the `repo` scope (`gh auth refresh -s repo`). If HOMEBREW_GITHUB_API_TOKEN is set, Homebrew uses it before `gh`: it needs the `repo` scope too, or unset it.
+```
+
+With no GitHub login at all, the second line reads ``no GitHub credentials: run `gh auth login` or set HOMEBREW_GITHUB_API_TOKEN``.
+
+To upgrade later:
+
+```sh
+brew upgrade shoootyou/tap/nakama
+```
+
+> **Note:** `Formula/nakama.rb` is created and updated automatically by the nakama release
+> pipeline on each release. Before the first release it is not present yet.
+
+### How the private download works
+
+Homebrew has no supported way to download a file from a private release, so this tap carries the class that does it: `GitHubReleaseAssetDownloadStrategy`, in [`lib/github_release_asset_download_strategy.rb`](lib/github_release_asset_download_strategy.rb). It reads your GitHub token through Homebrew and sends it only to `https://api.github.com/repos/shoootyou/<repository>/releases/assets/<id>`, in a header file that never appears on a command line. It refuses any other URL before it reads the token, and it follows the redirect to GitHub's storage host without it. The class relies on Homebrew internals, so [a workflow](.github/workflows/test.yml) installs a public release asset through it every week and on every pull request, and fails when a Homebrew update breaks them. A formula, and anything under `lib/`, runs on every user's machine with their GitHub token in reach, so read the whole diff of a pull request that touches them before you merge it.
+
 ## Issues & contributing
 
 - **Stay Awake bugs / feature requests** → [shoootyou/stay-awake issues](https://github.com/shoootyou/stay-awake/issues)
