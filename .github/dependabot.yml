@@ -1,0 +1,15 @@
+# Keeps the actions of the tap's workflow at their newest releases. Minor and
+# patch updates come grouped in one pull request; a major update comes alone.
+# The casks and the formula are written by the releases of their projects.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      actions:
+        update-types: [minor, patch]
