@@ -5,18 +5,31 @@
 # Nothing reaches the network: GitHub::API.credentials, curl_output and curl_download are stubbed.
 
 require "minitest/autorun"
+require "open3"
 require "stringio"
 require "formulary"
 require "utils/github/api"
 
 # This tap's strategy and another tap's with the old shared name in one process, as Homebrew loads two taps.
+# Either file can load last, so the collision tests run once per order, each order in its own process.
+LOAD_ORDER_VARIABLE = "HOMEBREW_STRATEGY_TEST_LOAD_ORDER"
+LOAD_ORDERS = {
+  "other_tap_first" => %w[
+    fixtures/other_tap_github_release_asset_download_strategy
+    ../lib/shoootyou_github_release_asset_download_strategy
+  ],
+  "this_tap_first"  => %w[
+    ../lib/shoootyou_github_release_asset_download_strategy
+    fixtures/other_tap_github_release_asset_download_strategy
+  ],
+}.freeze
+LOAD_ORDER = ENV.fetch(LOAD_ORDER_VARIABLE, "other_tap_first").freeze
 LOAD_WARNINGS = begin
   verbose = $VERBOSE
   stderr = $stderr
   $VERBOSE = true
   $stderr = StringIO.new
-  require_relative "fixtures/other_tap_github_release_asset_download_strategy"
-  require_relative "../lib/shoootyou_github_release_asset_download_strategy"
+  LOAD_ORDERS.fetch(LOAD_ORDER).each { |file| require_relative file }
   $stderr.string
 ensure
   $VERBOSE = verbose
@@ -138,6 +151,21 @@ class ShoootyouGitHubReleaseAssetDownloadStrategyTest < Minitest::Test
 
   def test_loading_both_strategies_redefines_nothing
     refute_match(/already initialized constant|method redefined/, LOAD_WARNINGS)
+  end
+
+  def test_collision_tests_pass_with_this_taps_strategy_loaded_first
+    skip "this process already loaded this tap's strategy first" if LOAD_ORDER == "this_tap_first"
+
+    collision_tests = %w[
+      test_another_taps_strategy_with_the_old_name_keeps_its_own_url
+      test_loading_both_strategies_redefines_nothing
+    ]
+    output, status = Open3.capture2e(
+      { LOAD_ORDER_VARIABLE => "this_tap_first" },
+      HOMEBREW_BREW_FILE.to_s, "ruby", "--", __FILE__, "--verbose", "--name", "/\\A(#{collision_tests.join("|")})\\z/"
+    )
+    assert status.success?, output
+    assert_match(/^2 runs, \d+ assertions, 0 failures, 0 errors, 0 skips$/, output)
   end
 
   def test_nakama_formula_resolves_every_platform_to_this_strategy
