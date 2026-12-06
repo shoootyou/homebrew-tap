@@ -1,6 +1,6 @@
 name: test
 
-# Installs a public release asset through lib/github_release_asset_download_strategy.rb with the current Homebrew.
+# Installs a public release asset through lib/shoootyou_github_release_asset_download_strategy.rb with the current Homebrew.
 # pull_request: checks a change before it is merged; main gets no run of its own, since what reaches it passed in its pull request.
 # schedule: watches Homebrew, which changes with no commit here and can break the internals the class relies on.
 on:
@@ -37,13 +37,13 @@ jobs:
         run: |
           mkdir -p Formula
           cat > Formula/strategy-probe.rb <<EOF
-          require_relative "../lib/github_release_asset_download_strategy"
+          require_relative "../lib/shoootyou_github_release_asset_download_strategy"
 
           class StrategyProbe < Formula
-            desc "Probe of GitHubReleaseAssetDownloadStrategy against a public release asset"
+            desc "Probe of ShoootyouGitHubReleaseAssetDownloadStrategy against a public release asset"
             homepage "https://github.com/shoootyou/litegauge"
             url "https://api.github.com/repos/shoootyou/litegauge/releases/assets/$ASSET_ID",
-                using: GitHubReleaseAssetDownloadStrategy
+                using: ShoootyouGitHubReleaseAssetDownloadStrategy
             version "0.1.0"
             sha256 "$ASSET_SHA256"
 
