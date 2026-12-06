@@ -7,7 +7,7 @@ require "uri"
 
 # Downloads a release asset of a private repository of shoootyou from its API URL, https://api.github.com/repos/shoootyou/<repository>/releases/assets/<id>, with the caller's own GitHub token; any other URL is refused before the token is read.
 # shortcut: relies on Homebrew internals as of 7.0.19: it overrides the private CurlDownloadStrategy methods resolve_url_basename_time_file_size and _fetch, passes its headers to curl_output and curl_download, and reads the token through GitHub::API.credentials; remove when Homebrew offers a supported way to download private GitHub release assets. No upstream issue exists to link: Homebrew dropped private-release downloads on purpose.
-class GitHubReleaseAssetDownloadStrategy < CurlDownloadStrategy
+class ShoootyouGitHubReleaseAssetDownloadStrategy < CurlDownloadStrategy
   ASSET_URL = %r{\Ahttps://api\.github\.com/repos/shoootyou/(?!\.\.?/)[A-Za-z0-9._-]+/releases/assets/\d+\z}
   ASSET_NAME = /\A[a-z0-9][a-z0-9._-]*\.tar\.gz\z/
   ACCESS_DENIED = "GitHub refused the release asset. It belongs to a private repository of `shoootyou`: " \
