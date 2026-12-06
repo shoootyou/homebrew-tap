@@ -6,26 +6,26 @@ require_relative "../lib/github_release_asset_download_strategy"
 class Nakama < Formula
   desc "Agents for OpenCode and the installer that copies them into a workspace"
   homepage "https://github.com/shoootyou/nakama"
-  version "0.1.0"
+  version "0.2.0"
   license "MIT"
 
   on_macos do
     if Hardware::CPU.arm?
-      url "https://api.github.com/repos/shoootyou/nakama/releases/assets/836512722", using: GitHubReleaseAssetDownloadStrategy
-      sha256 "c1d023ea4c2e190116c4dd60911f7456e0e78cadc7a26087c27fee62a28e7d69"
+      url "https://api.github.com/repos/shoootyou/nakama/releases/assets/839531827", using: GitHubReleaseAssetDownloadStrategy
+      sha256 "d9279ac5d266f8e52ebc8c864e63459d8ce96cd5b16b9898552f88507285b430"
     else
-      url "https://api.github.com/repos/shoootyou/nakama/releases/assets/836512724", using: GitHubReleaseAssetDownloadStrategy
-      sha256 "d9ff7f99e4d50b1972867c083396f2bdb445bde29dcab2006699a0deba63e2c1"
+      url "https://api.github.com/repos/shoootyou/nakama/releases/assets/839531821", using: GitHubReleaseAssetDownloadStrategy
+      sha256 "16a559d179672b0655e95bdb2833777067407ba37f4ef1fbf15f174f29302d82"
     end
   end
 
   on_linux do
     if Hardware::CPU.arm?
-      url "https://api.github.com/repos/shoootyou/nakama/releases/assets/836512723", using: GitHubReleaseAssetDownloadStrategy
-      sha256 "a02c081e8ee0f45ed31d37851bc9c3488cbcc448f15e2a3ed8e40c403cfc6f54"
+      url "https://api.github.com/repos/shoootyou/nakama/releases/assets/839531824", using: GitHubReleaseAssetDownloadStrategy
+      sha256 "43e96cd22a283ebd82d6931ebfcc0029111fbf077171987256c0db26585a2578"
     else
-      url "https://api.github.com/repos/shoootyou/nakama/releases/assets/836512726", using: GitHubReleaseAssetDownloadStrategy
-      sha256 "1c4572382a501be2154016ccf858911e34b1f174577c0f84c9daef00980a655a"
+      url "https://api.github.com/repos/shoootyou/nakama/releases/assets/839531823", using: GitHubReleaseAssetDownloadStrategy
+      sha256 "7669ac49f3a879ac814452574e865018fe3f3b79186fc002329af9c68187dede"
     end
   end
 
