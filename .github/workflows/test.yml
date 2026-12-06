@@ -1,6 +1,6 @@
 name: test
 
-# Installs a public release asset through lib/shoootyou_github_release_asset_download_strategy.rb with the current Homebrew.
+# Checks lib/shoootyou_github_release_asset_download_strategy.rb with the current Homebrew: its tests, then an install of a public release asset through it.
 # pull_request: checks a change before it is merged; main gets no run of its own, since what reaches it passed in its pull request.
 # schedule: watches Homebrew, which changes with no commit here and can break the internals the class relies on.
 on:
@@ -31,6 +31,12 @@ jobs:
         run: |
           brew update
           brew --version
+
+      # Homebrew's own Ruby and libraries; minitest comes from the gem group `brew test` installs for formula tests.
+      - name: Run the strategy tests
+        run: |
+          brew install-bundler-gems --add-groups=formula_test
+          brew ruby -- test/shoootyou_github_release_asset_download_strategy_test.rb --verbose
 
       # The checkout becomes the tap, so the formula loads the class of this commit the way Formula/nakama.rb does.
       - name: Write the probe formula into the checkout and link it as shoootyou/tap
