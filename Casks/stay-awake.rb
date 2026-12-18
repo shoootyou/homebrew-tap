@@ -1,6 +1,6 @@
 cask "stay-awake" do
-  version "1.2.2"
-  sha256 "371d39f604954b693005e027578767a169b94066a9ba3c2a8c66993ee71ce972"
+  version "1.2.3"
+  sha256 "2810be02944282ae258372bf83667ba027652dd6c2c96433f01f2ea947befaed"
 
   url "https://github.com/shoootyou/stay-awake/releases/download/v#{version}/Stay.Awake_#{version}_aarch64.dmg"
   name "Stay Awake"
