@@ -6,26 +6,26 @@ require_relative "../lib/shoootyou_github_release_asset_download_strategy"
 class Nakama < Formula
   desc "Agents for OpenCode and the installer that copies them into a workspace"
   homepage "https://github.com/shoootyou/nakama"
-  version "1.4.0"
+  version "1.4.1"
   license "MIT"
 
   on_macos do
     if Hardware::CPU.arm?
-      url "https://api.github.com/repos/shoootyou/nakama/releases/assets/941746942", using: ShoootyouGitHubReleaseAssetDownloadStrategy
-      sha256 "5bd7dd8384874f935212879bfc76fa085da23491a51e02e85d3c26320a5be9ea"
+      url "https://api.github.com/repos/shoootyou/nakama/releases/assets/941976471", using: ShoootyouGitHubReleaseAssetDownloadStrategy
+      sha256 "147fbe7f5c6d3678d22995dbf2313e02d6fd2e4851f6c094f47a82e39e457621"
     else
-      url "https://api.github.com/repos/shoootyou/nakama/releases/assets/941746949", using: ShoootyouGitHubReleaseAssetDownloadStrategy
-      sha256 "a24dbb68ea06504c9f0e17060027a4fa026c9af0b97c6f21b43a342b50c61e57"
+      url "https://api.github.com/repos/shoootyou/nakama/releases/assets/941976474", using: ShoootyouGitHubReleaseAssetDownloadStrategy
+      sha256 "d478ce019c310f6e8919aba69fefbb83ae3a20c690527536163926a0cfddb291"
     end
   end
 
   on_linux do
     if Hardware::CPU.arm?
-      url "https://api.github.com/repos/shoootyou/nakama/releases/assets/941746947", using: ShoootyouGitHubReleaseAssetDownloadStrategy
-      sha256 "086f5b38f610fb90c5af64f5562543a6875416eb59ebc286af72aa94da858a21"
+      url "https://api.github.com/repos/shoootyou/nakama/releases/assets/941976466", using: ShoootyouGitHubReleaseAssetDownloadStrategy
+      sha256 "c8ed9b4edf32673368da514c674f95b985dfc9f2b8caf146bf188e9739ea8e26"
     else
-      url "https://api.github.com/repos/shoootyou/nakama/releases/assets/941746940", using: ShoootyouGitHubReleaseAssetDownloadStrategy
-      sha256 "8dcfb3223b6b7ca501a15743943badac36f35027e24202059676d229e930b2a1"
+      url "https://api.github.com/repos/shoootyou/nakama/releases/assets/941976473", using: ShoootyouGitHubReleaseAssetDownloadStrategy
+      sha256 "0146bf98a81062bf6917469202b7d3b2aeea27022a51318ccd2476aa459702b3"
     end
   end
 
