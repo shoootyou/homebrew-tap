@@ -5,27 +5,27 @@ require_relative "../lib/shoootyou_github_release_asset_download_strategy"
 class Hammer < Formula
   desc "CLI for running Hammer contexts"
   homepage "https://github.com/shoootyou/hammer-project"
-  version "3.0.0"
+  version "3.0.1"
 
   on_macos do
     on_arm do
-      url "https://api.github.com/repos/shoootyou/hammer-project/releases/assets/922746433", using: ShoootyouGitHubReleaseAssetDownloadStrategy
-      sha256 "fa7c6afb776bbb80c85a02b7dcc5cd639843f958b2e2c0e1c7e13ce441d0bc27"
+      url "https://api.github.com/repos/shoootyou/hammer-project/releases/assets/963724761", using: ShoootyouGitHubReleaseAssetDownloadStrategy
+      sha256 "5829851aad541ced448c085bdc403ae1f753fb9c7b4795b13b37418277bfbf06"
     end
     on_intel do
-      url "https://api.github.com/repos/shoootyou/hammer-project/releases/assets/922746432", using: ShoootyouGitHubReleaseAssetDownloadStrategy
-      sha256 "e868e71b4ff6ab9bbd98d58109de327d853759dda13d3d203f28e471ab0a368f"
+      url "https://api.github.com/repos/shoootyou/hammer-project/releases/assets/963724760", using: ShoootyouGitHubReleaseAssetDownloadStrategy
+      sha256 "9a11bd1f9dcb0bb1c1fe33d5c86baaa3a949e77e54d58036ab223aa6a23b359a"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://api.github.com/repos/shoootyou/hammer-project/releases/assets/922746441", using: ShoootyouGitHubReleaseAssetDownloadStrategy
-      sha256 "8f9b22dd5cefa7508cfee74466e1f72f76b42839d9ea16314b8f9d962e46a6ec"
+      url "https://api.github.com/repos/shoootyou/hammer-project/releases/assets/963724764", using: ShoootyouGitHubReleaseAssetDownloadStrategy
+      sha256 "291e6786b366c5857d519ad688962446bfce42bc7d42584b4a6a2b2eda04f91d"
     end
     on_intel do
-      url "https://api.github.com/repos/shoootyou/hammer-project/releases/assets/922746439", using: ShoootyouGitHubReleaseAssetDownloadStrategy
-      sha256 "cb7f959f2ace9fe2a43d891f69aac3ddac9368e493b51fd505753563a61aea11"
+      url "https://api.github.com/repos/shoootyou/hammer-project/releases/assets/963724765", using: ShoootyouGitHubReleaseAssetDownloadStrategy
+      sha256 "c7f6d7a7af7a2a86d48e5723202215d12024d18df87c0fb8a574dc0f6a3ea11d"
     end
   end
 
