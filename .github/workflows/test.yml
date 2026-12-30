@@ -97,8 +97,10 @@ jobs:
         run: |
           dnf install -y curl file git procps-ng util-linux
           useradd --create-home brew
-          git clone https://github.com/Homebrew/brew /home/linuxbrew/.linuxbrew
+          mkdir -p /home/linuxbrew/.linuxbrew
           chown -R brew /home/linuxbrew
+          # Homebrew's installer, as documented for unattended use: it gives what a user gets, on the stable branch, while a clone stays on main.
+          runuser -u brew -- env NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
