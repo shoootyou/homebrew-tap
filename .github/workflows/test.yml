@@ -1,8 +1,8 @@
 name: test
 
-# Checks lib/shoootyou_github_release_asset_download_strategy.rb with the current Homebrew: its tests, then an install of a public release asset through it.
+# Checks lib/shoootyou_github_release_asset_download_strategy.rb with the current Homebrew: its tests, then an install of a public release asset through it. Also installs the stay-awake cask on Linux.
 # pull_request: checks a change before it is merged; main gets no run of its own, since what reaches it passed in its pull request.
-# schedule: watches Homebrew, which changes with no commit here and can break the internals the class relies on.
+# schedule: watches Homebrew, which changes with no commit here and can break the internals the class relies on, and the cask, which a release writes to main with no pull request.
 on:
   pull_request:
   schedule:
@@ -71,3 +71,66 @@ jobs:
           "$(brew --prefix)/bin/litegauge" --version
           # The cached download carries the asset's name only when the class resolved it from the API.
           brew --cache shoootyou/tap/strategy-probe | grep -F "$ASSET_NAME"
+
+  # The cask the stay-awake release writes, installed from this checkout on Linux. The app is not started: its system libraries are not installed.
+  cask:
+    name: cask (${{ matrix.system }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # No container: GitHub's Ubuntu image has Homebrew and dpkg-deb.
+          - system: ubuntu
+            image: ""
+            as_user: ""
+          # No dpkg-deb, so the cask asks for Homebrew's dpkg. Homebrew does not run as root.
+          - system: fedora
+            image: fedora:latest
+            as_user: runuser -u brew --
+    # Not the newer 26.04: the release builds the .deb on 24.04, and the cask's caveat names it.
+    runs-on: ubuntu-24.04
+    container: ${{ matrix.image }}
+    timeout-minutes: 15
+    steps:
+      - name: Install Homebrew in the container for a user that is not root
+        if: matrix.image != ''
+        run: |
+          dnf install -y curl file git procps-ng util-linux
+          useradd --create-home brew
+          mkdir -p /home/linuxbrew/.linuxbrew
+          chown -R brew /home/linuxbrew
+          # Homebrew's installer, as documented for unattended use: it gives what a user gets, on the stable branch, while a clone stays on main.
+          runuser -u brew -- env NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the cask and check it
+        env:
+          AS_USER: ${{ matrix.as_user }}
+        run: |
+          cat > /tmp/check-cask.sh <<'EOF'
+          set -euxo pipefail
+          export PATH="/home/linuxbrew/.linuxbrew/bin:$PATH"
+          brew update
+          brew --version
+          tap=$(brew --repository shoootyou/tap)
+          mkdir -p "$(dirname "$tap")"
+          ln -s "$GITHUB_WORKSPACE" "$tap"
+          brew install shoootyou/tap/stay-awake
+
+          app="$(brew --prefix)/bin/stay-awake"
+          test ! -L "$app"
+          test -f "$app"
+          test -x "$app"
+          file "$app" | grep -E 'ELF 64-bit .*x86-64'
+
+          menu="$HOME/.local/share/applications/Stay Awake.desktop"
+          test -f "$menu"
+          test "$(sed -n 's/^Exec=//p' "$menu")" = "$app"
+          icon=$(sed -n 's/^Icon=//p' "$menu")
+          [[ $icon == /* ]]
+          test -f "$icon"
+          EOF
+          $AS_USER bash /tmp/check-cask.sh
