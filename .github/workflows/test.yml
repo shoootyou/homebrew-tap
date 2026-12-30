@@ -128,10 +128,9 @@ jobs:
 
           menu="$HOME/.local/share/applications/Stay Awake.desktop"
           test -f "$menu"
-          for key in Exec Icon; do
-            path=$(sed -n "s/^$key=//p" "$menu")
-            [[ $path == /* ]]
-            test -f "$path"
-          done
+          test "$(sed -n 's/^Exec=//p' "$menu")" = "$app"
+          icon=$(sed -n 's/^Icon=//p' "$menu")
+          [[ $icon == /* ]]
+          test -f "$icon"
           EOF
           $AS_USER bash /tmp/check-cask.sh
