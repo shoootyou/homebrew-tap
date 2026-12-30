@@ -1,18 +1,63 @@
 cask "stay-awake" do
-  version "1.2.4"
-  sha256 "2a5917aef832307a6315d79e71a39ad964fc23dfbcc6e0c58660034107ef2237"
+  version "1.2.5"
+  sha256 arm:          "1d15a920f2a6630917bb18dd261767bfae406d2a93e388ea9c6b7aee82dc2ace",
+         x86_64_linux: "ed6245015f07431048e70069124e3fbbc3a41d1bb738e7368c1bae4a4bd8aaec"
 
-  url "https://github.com/shoootyou/stay-awake/releases/download/v#{version}/Stay.Awake_#{version}_aarch64.dmg"
+  on_macos do
+    url "https://github.com/shoootyou/stay-awake/releases/download/v#{version}/Stay.Awake_#{version}_aarch64.dmg"
+
+    depends_on arch: :arm64
+
+    app "Stay Awake.app"
+
+    zap trash: [
+      "~/Library/Application Support/com.shoootyou.stay-awake",
+      "~/Library/Application Support/stay-awake",
+      "~/Library/Preferences/com.shoootyou.stay-awake.plist",
+    ]
+  end
+  on_linux do
+    url "https://github.com/shoootyou/stay-awake/releases/download/v#{version}/Stay.Awake_#{version}_amd64.deb"
+
+    depends_on arch: :x86_64
+
+    depends_on formula: "dpkg" unless File.executable?("/usr/bin/dpkg-deb")
+
+    artifact "usr/bin/stay-awake", target: "#{HOMEBREW_PREFIX}/bin/stay-awake"
+    artifact "usr/share/applications/Stay Awake.desktop",
+             target: "~/.local/share/applications/Stay Awake.desktop"
+
+    preflight_steps do
+      if_path_exists "/usr/bin/dpkg-deb" do
+        run "/usr/bin/dpkg-deb",
+            args: ["--extract", "{{staged_path}}/Stay.Awake_{{version}}_amd64.deb", "{{staged_path}}"]
+      end
+      unless_path_exists "/usr/bin/dpkg-deb" do
+        run "{{HOMEBREW_PREFIX}}/opt/dpkg/bin/dpkg-deb",
+            args: ["--extract", "{{staged_path}}/Stay.Awake_{{version}}_amd64.deb", "{{staged_path}}"]
+      end
+      inreplace "usr/share/applications/Stay Awake.desktop", "Exec=stay-awake",
+                "Exec={{HOMEBREW_PREFIX}}/bin/stay-awake"
+      inreplace "usr/share/applications/Stay Awake.desktop", "Icon=stay-awake",
+                "Icon={{staged_path}}/usr/share/icons/hicolor/128x128/apps/stay-awake.png"
+    end
+
+    zap trash: [
+      "~/.config/autostart/Stay Awake.desktop",
+      "~/.config/stay-awake",
+      "~/.local/share/com.shoootyou.stay-awake",
+    ]
+
+    caveats <<~CAVEATS
+      Stay Awake needs libraries that Homebrew does not install.
+      On Ubuntu 24.04:
+        sudo apt install libwebkit2gtk-4.1-0 libgtk-3-0 libayatana-appindicator3-1 xdotool
+      On Fedora:
+        sudo dnf install webkit2gtk4.1 gtk3 libayatana-appindicator-gtk3 xdotool
+    CAVEATS
+  end
+
   name "Stay Awake"
   desc "Keep your computer awake and active"
   homepage "https://shoootyou.dev/projects/stay-awake/"
-
-  depends_on arch: :arm64
-
-  app "Stay Awake.app"
-
-  zap trash: [
-    "~/Library/Application Support/com.shoootyou.stay-awake",
-    "~/Library/Preferences/com.shoootyou.stay-awake.plist",
-  ]
 end
