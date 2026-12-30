@@ -50,7 +50,7 @@ When `probe` fails on a Monday and no change here caused it, Homebrew changed. R
 
 ## The install check of stay-awake
 
-The `cask` job of the same workflow installs `stay-awake` from the checkout on Linux, on the same two triggers: on an Ubuntu 24.04 runner, which has `dpkg-deb`, and in a Fedora container, where the cask asks for Homebrew's `dpkg`. It checks that `$(brew --prefix)/bin/stay-awake` is an x86-64 executable and not a link, and that the `Exec` and `Icon` of the menu entry are absolute paths of files that exist. It does not start the app, whose system libraries are not installed there, and it does not check the macOS part. The release writes the cask to `main` with no pull request, so a broken cask shows up at the next run.
+The `cask` job of the same workflow installs `stay-awake` from the checkout on Linux, on the same two triggers: on an Ubuntu 24.04 runner, which has `dpkg-deb`, and in a Fedora container, where the cask asks for Homebrew's `dpkg`. It checks that `$(brew --prefix)/bin/stay-awake` is an x86-64 executable and not a link, and that the menu entry's `Exec` is that path and its `Icon` is an absolute path of a file that exists. It does not start the app, whose system libraries are not installed there, and it does not check the macOS part. The release writes the cask to `main` with no pull request, so a broken cask shows up at the next run.
 
 ## Actions
 
