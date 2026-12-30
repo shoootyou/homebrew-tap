@@ -2,13 +2,14 @@
 
 ## Who writes each file
 
-The casks and the formula are written by the releases of their projects, straight to `main`. An edit made by hand here is lost at the next release, so a fix goes into the project that writes the file.
+The casks and the formulae are written by the releases of their projects, straight to `main`. An edit made by hand here is lost at the next release, so a fix goes into the project that writes the file.
 
 | File | Written by | Commit |
 |---|---|---|
-| [`Casks/stay-awake.rb`](../Casks/stay-awake.rb) | The `distribute.yml` workflow of [shoootyou/stay-awake](https://github.com/shoootyou/stay-awake), which writes the cask and pushes it with the secret `TAP_GITHUB_TOKEN`. | `stay-awake <version>` |
-| [`Casks/litegauge.rb`](../Casks/litegauge.rb) | GoReleaser, from the `homebrew_casks` section of the release configuration of [shoootyou/litegauge](https://github.com/shoootyou/litegauge), with the secret `TAP_GITHUB_TOKEN`. | `litegauge <version>` |
+| [`Casks/stay-awake.rb`](../Casks/stay-awake.rb) | The `distribute` job of the release workflow of [shoootyou/stay-awake](https://github.com/shoootyou/stay-awake), which calls its `distribute.yml`. It renders one cask with a macOS part, a Linux part and a checksum for each, and writes it in one API call with a token of the release GitHub App `personal-releaser`, scoped to this repository with Contents write only. | `stay-awake <version>` |
+| [`Casks/litegauge.rb`](../Casks/litegauge.rb) | GoReleaser, from the `homebrew_casks` section of the release configuration of [shoootyou/litegauge](https://github.com/shoootyou/litegauge), with a fine-grained personal access token for this repository alone, Contents write, which the release job reads from 1Password. | `litegauge <version>` |
 | [`Formula/nakama.rb`](../Formula/nakama.rb) | The `tap` job of the release workflow of `shoootyou/nakama`. Its `.github/release/formula.sh` renders the formula from the release's asset ids and checksums, and the job writes it with a GitHub App token in one API call. | `nakama <version>` |
+| [`Formula/hammer.rb`](../Formula/hammer.rb) | The `tap` job of the release workflow of `shoootyou/hammer-project`. Its `.github/release/formula.sh` renders the formula from the release's asset ids and checksums, and the job writes it with a GitHub App token in one API call. | `hammer <version>` |
 
 Everything else changes through pull requests: the strategy under `lib/`, the workflow and its tests, Dependabot's configuration and these pages. [`CODEOWNERS`](../.github/CODEOWNERS) makes the owner the reviewer of every change.
 
@@ -29,7 +30,7 @@ The strategy relies on Homebrew internals. As of Homebrew 7.0.19 it:
 - passes its headers to `curl_output` and `curl_download`;
 - reads the token through `GitHub::API.credentials`.
 
-A Homebrew release that renames or changes any of these can break the download of `nakama` without a commit here. Homebrew has no supported way to download a private release asset, so there is nothing to move to yet.
+A Homebrew release that renames or changes any of these can break the download of `nakama` and `hammer` without a commit here. Homebrew has no supported way to download a private release asset, so there is nothing to move to yet.
 
 [`.github/workflows/test.yml`](../.github/workflows/test.yml) watches for that. Its `probe` job runs on macOS, on every pull request and every Monday:
 
@@ -45,7 +46,11 @@ brew install-bundler-gems --add-groups=formula_test
 brew ruby -- test/shoootyou_github_release_asset_download_strategy_test.rb --verbose
 ```
 
-When the Monday run fails and no change here caused it, Homebrew changed. Read what changed in the methods above, fix the strategy in a pull request, and check that the probe passes on it.
+When `probe` fails on a Monday and no change here caused it, Homebrew changed. Read what changed in the methods above, fix the strategy in a pull request, and check that the probe passes on it.
+
+## The install check of stay-awake
+
+The `cask` job of the same workflow installs `stay-awake` from the checkout on Linux, on the same two triggers: on an Ubuntu 24.04 runner, which has `dpkg-deb`, and in a Fedora container, where the cask asks for Homebrew's `dpkg`. It checks that `$(brew --prefix)/bin/stay-awake` is an x86-64 executable and not a link, and that the `Exec` and `Icon` of the menu entry are absolute paths of files that exist. It does not start the app, whose system libraries are not installed there, and it does not check the macOS part. The release writes the cask to `main` with no pull request, so a broken cask shows up at the next run.
 
 ## Actions
 

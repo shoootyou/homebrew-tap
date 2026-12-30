@@ -4,7 +4,7 @@ The [Homebrew](https://brew.sh) tap of [@shoootyou](https://github.com/shoootyou
 
 | Name | Kind | What it installs | Platforms | Project |
 |---|---|---|---|---|
-| `stay-awake` | cask | Stay Awake, a menu bar app that keeps your Mac awake | macOS on Apple silicon | [shoootyou/stay-awake](https://github.com/shoootyou/stay-awake) |
+| `stay-awake` | cask | Stay Awake, a menu bar or system tray app that keeps your computer awake | macOS on Apple silicon, Linux x86_64 | [shoootyou/stay-awake](https://github.com/shoootyou/stay-awake) |
 | `litegauge` | cask | `litegauge`, a command line tool that checks whether a LiteLLM key has budget for a model | macOS and Linux, arm64 and x86-64 | [shoootyou/litegauge](https://github.com/shoootyou/litegauge) |
 | `nakama` | formula | `nakama`, a command line tool that installs a set of agents for OpenCode into a workspace | macOS and Linux, arm64 and x86-64 | `shoootyou/nakama` (private) |
 
@@ -27,6 +27,30 @@ brew upgrade shoootyou/tap/nakama
 The full name adds the tap and trusts only the item you name, so there is no `brew tap` step. Homebrew does not load a tap outside its official ones until you trust it, so after a plain `brew tap shoootyou/tap` a short name such as `stay-awake` fails.
 
 `nakama` comes from a private repository: you need the [GitHub CLI](https://cli.github.com) logged in (`gh auth login`) with an account that can read `shoootyou/nakama`. [Private releases](docs/private-releases.md) explains the download and its errors.
+
+## Stay Awake on macOS and Linux
+
+The same command installs it on macOS with Apple silicon and on Linux x86_64. Homebrew refuses it on Intel Macs and on Linux arm64.
+
+On Linux, Homebrew does not install the system libraries the app loads. Without them the install succeeds but the app does not open, so install them too:
+
+```sh
+# Debian and Ubuntu
+sudo apt install libwebkit2gtk-4.1-0 libgtk-3-0 libayatana-appindicator3-1 xdotool
+
+# Fedora
+sudo dnf install webkit2gtk4.1 gtk3 libayatana-appindicator-gtk3 xdotool
+```
+
+The project's [Linux prerequisites](https://github.com/shoootyou/stay-awake#linux-prerequisites) say what else some features need and where the app has been checked.
+
+To uninstall it:
+
+```sh
+brew uninstall shoootyou/tap/stay-awake
+```
+
+Add `--zap` to remove your settings too. On Linux it also removes the Launch at Login entry and the app's data.
 
 ## More
 
