@@ -1,7 +1,7 @@
 cask "stay-awake" do
-  version "1.2.5"
-  sha256 arm:          "1d15a920f2a6630917bb18dd261767bfae406d2a93e388ea9c6b7aee82dc2ace",
-         x86_64_linux: "ed6245015f07431048e70069124e3fbbc3a41d1bb738e7368c1bae4a4bd8aaec"
+  version "1.2.6"
+  sha256 arm:          "f1e58d892cc2ce2ef255d825c9f4ae2cb57f340e8e799c37fd0259fa5ed39fbc",
+         x86_64_linux: "cfbaa32f647985ac9254ac51dcf7bcf917dcc017c2c1c3fe90b8285c91489db7"
 
   on_macos do
     url "https://github.com/shoootyou/stay-awake/releases/download/v#{version}/Stay.Awake_#{version}_aarch64.dmg"
